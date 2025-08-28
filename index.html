@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario de Estado de Ánimo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #6e8efb, #a777e3);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        h1 {
+            color: #4a6fa5;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        .description {
+            color: #666;
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .calendar-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .calendar-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        
+        .calendar-header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .weekday {
+            text-align: center;
+            font-weight: bold;
+            color: #4a6fa5;
+            padding: 10px 0;
+            background-color: #f0f4f8;
+            border-radius: 6px;
+        }
+        
+        .day {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #eaeaea;
+            position: relative;
+            font-weight: 500;
+        }
+        
+        .day:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 7px rgba(0, 0, 0, 0.1);
+        }
+        
+        .empty {
+            background-color: #f9f9f9;
+            cursor: default;
+        }
+        
+        .neutral {
+            background-color: #f0f0f0;
+        }
+        
+        .happy {
+            background-color: #c5e7d7;
+            color: #1a7d4c;
+        }
+        
+        .sad {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .current-day {
+            border: 2px solid #4a6fa5;
+            box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.3);
+        }
+        
+        .stats-panel {
+            background: linear-gradient(to bottom, #f9f9f9, #f0f4f8);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stats-panel h2 {
+            color: #4a6fa5;
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .stats-panel h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, #6e8efb, #a777e3);
+            border-radius: 3px;
+        }
+        
+        .stats {
+            margin-bottom: 25px;
+        }
+        
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .mood-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            flex: 1;
+        }
+        
+        .happy-btn {
+            background: linear-gradient(to bottom, #c5e7d7, #a8d9c3);
+            color: #1a7d4c;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .happy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .sad-btn {
+            background: linear-gradient(to bottom, #f8d7da, #f4c2c7);
+            color: #721c24;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sad-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .nav-btn {
+            background: linear-gradient(to bottom, #6e8efb, #5a7ce2);
+            color: white;
+            padding: 8px 15px;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-btn:hover {
+            background: linear-gradient(to bottom, #5a7ce2, #4a6cd8);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .current-date {
+            font-weight: bold;
+            color: #4a6fa5;
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #f0f4f8;
+            border-radius: 6px;
+        }
+        
+        .emoji {
+            font-size: 16px;
+            position: absolute;
+            top: 2px;
+            right: 2px;
+        }
+        
+        .instructions {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #f0f4f8;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #4a6fa5;
+            display: flex;
+            align-items: center;
+        }
+        
+        .instructions h3::before {
+            content: '💡';
+            margin-right: 8px;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .github-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 15px;
+            background-color: #4a6fa5;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .github-link:hover {
+            background-color: #3a5a84;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .export-btn {
+            background: linear-gradient(to bottom, #6e8efb, #5a7ce2);
+            color: white;
+            padding: 8px 15px;
+            font-size: 14px;
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Calendario de Estado de Ánimo</h1>
+            <p class="description">Marca cada día según cómo te sentiste. Haz clic en un día para cambiar entre feliz 😊 y triste 😔.</p>
+        </header>
+        
+        <div class="calendar-container">
+            <div>
+                <div class="calendar-header">
+                    <button id="prev-month" class="nav-btn">&larr; Mes anterior</button>
+                    <h2 id="current-month">Mes Actual</h2>
+                    <button id="next-month" class="nav-btn">Mes siguiente &rarr;</button>
+                </div>
+                
+                <div class="calendar">
+                    <!-- Los días de la semana -->
+                    <div class="weekday">Dom</div>
+                    <div class="weekday">Lun</div>
+                    <div class="weekday">Mar</div>
+                    <div class="weekday">Mié</div>
+                    <div class="weekday">Jue</div>
+                    <div class="weekday">Vie</div>
+                    <div class="weekday">Sáb</div>
+                    
+                    <!-- Los días del mes se insertarán aquí con JavaScript -->
+                </div>
+                
+                <div class="mood-buttons">
+                    <button class="happy-btn" id="mark-happy">Hoy fue un día feliz 😊</button>
+                    <button class="sad-btn" id="mark-sad">Hoy fue un día triste 😔</button>
+                </div>
+                
+                <div class="export-buttons">
+                    <button class="export-btn" id="export-data">Exportar mis datos</button>
+                    <button class="export-btn" id="reset-data">Reiniciar calendario</button>
+                </div>
+            </div>
+            
+            <div class="stats-panel">
+                <h2>Estadísticas</h2>
+                <div class="stats">
+                    <div class="stat">
+                        <span>Días felices:</span>
+                        <span id="happy-count">0</span>
+                    </div>
+                    <div class="stat">
+                        <span>Días tristes:</span>
+                        <span id="sad-count">0</span>
+                    </div>
+                    <div class="stat">
+                        <span>Porcentaje feliz:</span>
+                        <span id="happy-percent">0%</span>
+                    </div>
+                    <div class="stat">
+                        <span>Racha actual:</span>
+                        <span id="current-streak">0 días</span>
+                    </div>
+                </div>
+                <p class="current-date">Hoy es: <span id="today-date"></span></p>
+                
+                <div class="instructions">
+                    <h3>Instrucciones:</h3>
+                    <ul>
+                        <li>Haz clic en cualquier día para cambiar entre feliz 😊 y triste 😔</li>
+                        <li>Usa los botones para marcar rápidamente hoy</li>
+                        <li>Navega entre meses con los botones de flechas</li>
+                        <li>Tus datos se guardan automáticamente en tu navegador</li>
+                        <li>Exporta tus datos para llevar un registro</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Hecho con ❤️ para ayudar a llevar un registro de tu bienestar emocional</p>
+            <a href="https://github.com/tu-usuario/tu-repositorio" class="github-link" target="_blank">⭐ Ver en GitHub</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variables globales
+            let currentDate = new Date();
+            let today = new Date();
+            let moodData = JSON.parse(localStorage.getItem('moodData')) || {};
+            
+            // Formatear fecha como YYYY-MM-DD para usar como clave
+            function formatDate(date) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            
+            // Inicializar la aplicación
+            function init() {
+                displayToday();
+                renderCalendar();
+                updateStats();
+                
+                // Event listeners para los botones
+                document.getElementById('prev-month').addEventListener('click', function() {
+                    currentDate.setMonth(currentDate.getMonth() - 1);
+                    renderCalendar();
+                });
+                
+                document.getElementById('next-month').addEventListener('click', function() {
+                    currentDate.setMonth(currentDate.getMonth() + 1);
+                    renderCalendar();
+                });
+                
+                document.getElementById('mark-happy').addEventListener('click', function() {
+                    markToday('happy');
+                });
+                
+                document.getElementById('mark-sad').addEventListener('click', function() {
+                    markToday('sad');
+                });
+                
+                document.getElementById('export-data').addEventListener('click', function() {
+                    exportData();
+                });
+                
+                document.getElementById('reset-data').addEventListener('click', function() {
+                    if (confirm('¿Estás seguro de que quieres reiniciar todos tus datos? Esta acción no se puede deshacer.')) {
+                        resetData();
+                    }
+                });
+            }
+            
+            // Mostrar la fecha actual en el panel de estadísticas
+            function displayToday() {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                document.getElementById('today-date').textContent = today.toLocaleDateString('es-ES', options);
+            }
+            
+            // Renderizar el calendario
+            function renderCalendar() {
+                const calendarEl = document.querySelector('.calendar');
+                // Limpiar días existentes (excepto los encabezados de los días de la semana)
+                while (calendarEl.children.length > 7) {
+                    calendarEl.removeChild(calendarEl.lastChild);
+                }
+                
+                // Actualizar el encabezado del mes actual
+                const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                                    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+                const monthName = monthNames[currentDate.getMonth()];
+                const year = currentDate.getFullYear();
+                document.getElementById('current-month').textContent = `${monthName} ${year}`;
+                
+                // Obtener el primer día del mes y el número de días en el mes
+                const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+                const lastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+                const daysInMonth = lastDay.getDate();
+                const startingDay = firstDay.getDay(); // 0 = Domingo, 1 = Lunes, etc.
+                
+                // Añadir celdas vacías para los días antes del primer día del mes
+                for (let i = 0; i < startingDay; i++) {
+                    const emptyDay = document.createElement('div');
+                    emptyDay.classList.add('day', 'empty');
+                    calendarEl.appendChild(emptyDay);
+                }
+                
+                // Añadir los días del mes
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const day = document.createElement('div');
+                    day.classList.add('day');
+                    day.textContent = i;
+                    
+                    // Crear fecha para este día
+                    const dayDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), i);
+                    const dayKey = formatDate(dayDate);
+                    
+                    // Comprobar si este día está marcado
+                    if (moodData[dayKey]) {
+                        day.classList.add(moodData[dayKey]);
+                        if (moodData[dayKey] === 'happy') {
+                            day.innerHTML = `${i}<span class="emoji">😊</span>`;
+                        } else if (moodData[dayKey] === 'sad') {
+                            day.innerHTML = `${i}<span class="emoji">😔</span>`;
+                        }
+                    }
+                    
+                    // Resaltar el día actual
+                    if (dayDate.toDateString() === today.toDateString() && 
+                        currentDate.getMonth() === today.getMonth() && 
+                        currentDate.getFullYear() === today.getFullYear()) {
+                        day.classList.add('current-day');
+                    }
+                    
+                    // Añadir event listener para cambiar el estado de ánimo
+                    day.addEventListener('click', function() {
+                        toggleMood(dayDate);
+                    });
+                    
+                    calendarEl.appendChild(day);
+                }
+            }
+            
+            // Cambiar el estado de ánimo de un día
+            function toggleMood(date) {
+                const dateKey = formatDate(date);
+                
+                if (!moodData[dateKey]) {
+                    moodData[dateKey] = 'happy';
+                } else if (moodData[dateKey] === 'happy') {
+                    moodData[dateKey] = 'sad';
+                } else {
+                    delete moodData[dateKey];
+                }
+                
+                // Guardar en localStorage
+                localStorage.setItem('moodData', JSON.stringify(moodData));
+                
+                // Volver a renderizar el calendario y actualizar estadísticas
+                renderCalendar();
+                updateStats();
+            }
+            
+            // Marcar el día actual
+            function markToday(mood) {
+                const todayKey = formatDate(today);
+                moodData[todayKey] = mood;
+                
+                // Guardar en localStorage
+                localStorage.setItem('moodData', JSON.stringify(moodData));
+                
+                // Si estamos viendo el mes actual, actualizar la vista
+                if (currentDate.getMonth() === today.getMonth() && 
+                    currentDate.getFullYear() === today.getFullYear()) {
+                    renderCalendar();
+                }
+                
+                updateStats();
+            }
+            
+            // Actualizar estadísticas
+            function updateStats() {
+                let happyDays = 0;
+                let sadDays = 0;
+                let currentStreak = 0;
+                let todayKey = formatDate(today);
+                
+                // Contar días felices y tristes
+                for (const date in moodData) {
+                    if (moodData[date] === 'happy') {
+                        happyDays++;
+                    } else if (moodData[date] === 'sad') {
+                        sadDays++;
+                    }
+                }
+                
+                // Calcular racha actual (días consecutivos con registro)
+                let checkDate = new Date(today);
+                while (moodData[formatDate(checkDate)]) {
+                    currentStreak++;
+                    checkDate.setDate(checkDate.getDate() - 1);
+                }
+                
+                const totalDays = happyDays + sadDays;
+                const happyPercent = totalDays > 0 ? Math.round((happyDays / totalDays) * 100) : 0;
+                
+                // Actualizar la UI
+                document.getElementById('happy-count').textContent = happyDays;
+                document.getElementById('sad-count').textContent = sadDays;
+                document.getElementById('happy-percent').textContent = `${happyPercent}%`;
+                document.getElementById('current-streak').textContent = `${currentStreak} días`;
+            }
+            
+            // Exportar datos
+            function exportData() {
+                const dataStr = JSON.stringify(moodData, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = `estado-animo-${formatDate(today)}.json`;
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+            }
+            
+            // Reiniciar datos
+            function resetData() {
+                moodData = {};
+                localStorage.setItem('moodData', JSON.stringify(moodData));
+                renderCalendar();
+                updateStats();
+                alert('Todos los datos han sido reiniciados.');
+            }
+            
+            // Inicializar la aplicación
+            init();
+        });
+    </script>
+</body>
+</html>
